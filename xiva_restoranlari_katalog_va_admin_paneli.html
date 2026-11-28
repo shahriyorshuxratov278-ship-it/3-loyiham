@@ -1,0 +1,1312 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <!-- Viewport va asosiy meta ma'lumotlar -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Xiva Restoranlari — Milliy Taomlar Katalogi va Admin Paneli</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    // Tailwind konfiguratsiyasi: Xiva rang palitrasi va Inter shrifti
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            khiva: {
+              sand: '#F8F4EC',
+              clay: '#C86D3B',
+              clayDark: '#A35227',
+              turquoise: '#136F63',
+              turquoiseDark: '#0D4F46',
+              gold: '#D99B26',
+              ink: '#1C1917',
+            },
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* Silliq o'tishlar va maxsus scrollbar */
+    html {
+      scroll-behavior: smooth;
+    }
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="bg-khiva-sand text-stone-900 min-h-screen flex flex-col selection:bg-khiva-turquoise selection:text-white">
+
+  <!-- Yuqori navigatsiya paneli -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-stone-200 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-wrap items-center justify-between gap-3 py-3.5">
+        <!-- Brend nomi va logotipi -->
+        <a href="#top" onclick="setActiveView('catalog')" class="flex items-center gap-3 group focus:outline-none">
+          <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-khiva-turquoise to-khiva-clay flex items-center justify-center text-white shadow-md group-hover:scale-105 transition">
+            <!-- Inline SVG: Xiva gumbazi / taom ikonkasi -->
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 3c-3.5 2.5-6 5.5-6 9a6 6 0 0012 0c0-3.5-2.5-6.5-6-9z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 19h18M6 19v-2a6 6 0 0112 0v2" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="text-lg sm:text-xl font-extrabold tracking-tight text-stone-900">Xiva Taomlari</span>
+              <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800">
+                Ichan Qal'a &amp; Xiva
+              </span>
+            </div>
+            <p class="text-xs text-stone-500">Restoranlar, kafelar va choyxonalar bazasi</p>
+          </div>
+        </a>
+
+        <!-- Ko'rinish almashtirish tugmalari: Katalog / Admin Panel -->
+        <div class="flex items-center gap-2 bg-stone-100 p-1.5 rounded-2xl border border-stone-200">
+          <button
+            id="btn-view-catalog"
+            type="button"
+            onclick="setActiveView('catalog')"
+            class="px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center gap-2 bg-khiva-turquoise text-white shadow-sm"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+            <span>Katalog</span>
+          </button>
+
+          <button
+            id="btn-view-admin"
+            type="button"
+            onclick="setActiveView('admin')"
+            class="px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center gap-2 text-stone-700 hover:bg-white hover:text-stone-900"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+            </svg>
+            <span>Admin Panel</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Xabarnoma (Toast / Banner) konteyneri — alert() o'rniga ishlatiladi -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full px-4 sm:px-0 pointer-events-none"></div>
+
+  <!-- ASOSIY QISM: KATALOG KO'RINISHI -->
+  <main id="catalog-view" class="flex-1">
+    <!-- Hero banner -->
+    <section class="relative overflow-hidden bg-gradient-to-br from-stone-900 via-stone-800 to-khiva-turquoiseDark text-white">
+      <div class="absolute inset-0 opacity-20 bg-[radial-gradient(#D99B26_1px,transparent_1px)] [background-size:20px_20px]"></div>
+      <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div class="lg:col-span-8 space-y-4">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-amber-200 text-xs sm:text-sm font-medium">
+              <span>🏛️ Qadimiy Xiva shahri gastronomik yo'riqnomasi</span>
+            </div>
+            <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight leading-tight">
+              Xivadagi eng sara <span class="text-amber-300">restoranlar</span>, kafelar va choyxonalar
+            </h1>
+            <p class="text-stone-200 text-sm sm:text-base max-w-2xl leading-relaxed">
+              Xorazm shivit oshi, tandir go'shti, terrasa manzaralari va milliy choyxonalar haqida to'liq ma'lumotlar. O'zingizga ma'qul o'zgarishlarni esa <strong>Admin Panel</strong> orqali bir zumda kiriting!
+            </p>
+            <div class="flex flex-wrap items-center gap-3 pt-2">
+              <a href="#restaurants-grid" class="px-5 py-3 rounded-2xl bg-khiva-clay hover:bg-khiva-clayDark text-white font-semibold text-sm shadow-lg transition">
+                Restoranlarni ko'rish
+              </a>
+              <button
+                type="button"
+                onclick="setActiveView('admin')"
+                class="px-5 py-3 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/20 text-white font-semibold text-sm transition"
+              >
+                + Yangi restoran qo'shish / Tahrirlash
+              </button>
+            </div>
+          </div>
+
+          <!-- Tezkor statistika kartalari -->
+          <div class="lg:col-span-4 grid grid-cols-2 gap-3 sm:gap-4">
+            <div class="bg-white/10 backdrop-blur border border-white/15 rounded-2xl p-4">
+              <p class="text-xs text-stone-300">Jami maskanlar</p>
+              <p id="stat-total-count" class="text-2xl sm:text-3xl font-extrabold text-white mt-1">0</p>
+              <p class="text-xs text-amber-300 mt-1">Faol ro'yxat</p>
+            </div>
+            <div class="bg-white/10 backdrop-blur border border-white/15 rounded-2xl p-4">
+              <p class="text-xs text-stone-300">O'rtacha reyting</p>
+              <p id="stat-avg-rating" class="text-2xl sm:text-3xl font-extrabold text-amber-300 mt-1">0.0</p>
+              <p class="text-xs text-stone-300 mt-1">5.0 ballik tizim</p>
+            </div>
+            <div class="bg-white/10 backdrop-blur border border-white/15 rounded-2xl p-4 col-span-2 flex items-center justify-between">
+              <div>
+                <p class="text-xs text-stone-300">Ma'lumotlar saqlanishi</p>
+                <p class="text-sm font-semibold text-white mt-0.5">Brauzer xotirasida (LocalStorage)</p>
+              </div>
+              <span class="px-2.5 py-1 rounded-xl bg-emerald-500/20 text-emerald-200 text-xs font-semibold">
+                Tahrirlanuvchi
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Qidiruv va filtrlash paneli -->
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-6 relative z-10">
+      <div class="bg-white rounded-3xl shadow-md border border-stone-200/80 p-4 sm:p-6">
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+          <!-- Qidiruv maydoni -->
+          <div class="md:col-span-5 relative">
+            <svg class="w-5 h-5 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z" />
+            </svg>
+            <input
+              id="search-input"
+              type="text"
+              oninput="renderCatalog()"
+              placeholder="Nomi, taom yoki manzil bo'yicha qidiring..."
+              class="w-full pl-11 pr-4 py-3 rounded-2xl border border-stone-200 bg-stone-50 focus:bg-white focus:border-khiva-turquoise focus:ring-2 focus:ring-khiva-turquoise/20 outline-none text-sm transition"
+            />
+          </div>
+
+          <!-- Kategoriya filtri -->
+          <div class="md:col-span-4">
+            <select
+              id="category-filter"
+              onchange="renderCatalog()"
+              class="w-full px-4 py-3 rounded-2xl border border-stone-200 bg-stone-50 focus:bg-white focus:border-khiva-turquoise focus:ring-2 focus:ring-khiva-turquoise/20 outline-none text-sm transition"
+            >
+              <option value="all">Barcha kategoriyalar</option>
+              <option value="Milliy restoran">Milliy restoran</option>
+              <option value="Terrasa &amp; Kafe">Terrasa &amp; Kafe</option>
+              <option value="Choyxona">Choyxona</option>
+              <option value="Resto &amp; Bar">Resto &amp; Bar</option>
+            </select>
+          </div>
+
+          <!-- Saralash -->
+          <div class="md:col-span-3">
+            <select
+              id="sort-filter"
+              onchange="renderCatalog()"
+              class="w-full px-4 py-3 rounded-2xl border border-stone-200 bg-stone-50 focus:bg-white focus:border-khiva-turquoise focus:ring-2 focus:ring-khiva-turquoise/20 outline-none text-sm transition"
+            >
+              <option value="rating-desc">Reyting bo'yicha (yuqoridan)</option>
+              <option value="name-asc">Nomi bo'yicha (A–Z)</option>
+              <option value="price-asc">Narx bo'yicha (arzonidan)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Filtr natijasi ma'lumoti va tozalash tugmasi -->
+        <div class="flex flex-wrap items-center justify-between gap-2 mt-4 pt-3 border-t border-stone-100 text-xs sm:text-sm text-stone-500">
+          <span id="results-count">Ko'rsatilmoqda: 0 ta restoran</span>
+          <button
+            type="button"
+            onclick="resetFilters()"
+            class="text-khiva-turquoise hover:text-khiva-turquoiseDark font-semibold underline underline-offset-4"
+          >
+            Filtrlarni tozalash
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Restoranlar kartochkalari tarmog'i -->
+    <section id="restaurants-grid" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
+      <div id="cards-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+
+      <!-- Bo'sh natija holati -->
+      <div id="empty-catalog" class="hidden bg-white rounded-3xl border border-stone-200 p-10 text-center my-6">
+        <div class="w-14 h-14 mx-auto rounded-2xl bg-stone-100 text-stone-400 flex items-center justify-center mb-3">
+          <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z" />
+          </svg>
+        </div>
+        <h3 class="text-lg font-bold text-stone-800">Mos restoran topilmadi</h3>
+        <p class="text-sm text-stone-500 mt-1">Qidiruv so'zini o'zgartiring yoki Admin Panel orqali yangi restoran qo'shing.</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- ADMIN PANEL KO'RINISHI -->
+  <section id="admin-view" class="hidden flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
+    <!-- Admin sarlavhasi va tezkor boshqaruv tugmalari -->
+    <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 bg-white rounded-3xl border border-stone-200 p-6 shadow-sm mb-8">
+      <div>
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-khiva-turquoise/10 text-khiva-turquoise text-xs font-bold mb-2">
+          <span>⚙️ Boshqaruv Markazi</span>
+        </div>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-stone-900">Restoranlar Admin Paneli</h2>
+        <p class="text-sm text-stone-600 mt-1">
+          Yangi restoran qo'shing, mavjud ma'lumotlar va rasmlarni tahrirlang, o'chiring yoki zaxira nusxa (JSON) yuklab oling.
+        </p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2.5">
+        <button
+          type="button"
+          onclick="exportRestaurantsJSON()"
+          class="px-4 py-2.5 rounded-2xl border border-stone-300 bg-white hover:bg-stone-50 text-stone-700 text-xs sm:text-sm font-semibold transition flex items-center gap-2"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+          </svg>
+          <span>JSON Eksport</span>
+        </button>
+
+        <button
+          type="button"
+          onclick="resetDefaultData()"
+          class="px-4 py-2.5 rounded-2xl border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-900 text-xs sm:text-sm font-semibold transition flex items-center gap-2"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+          <span>Asl holatga qaytarish</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      <!-- Chap tomon: Restoran qo'shish / tahrirlash formasi -->
+      <div class="lg:col-span-5 bg-white rounded-3xl border border-stone-200 p-6 shadow-sm lg:sticky lg:top-24">
+        <div class="flex items-center justify-between mb-5">
+          <h3 id="form-title" class="text-lg font-extrabold text-stone-900">Yangi restoran qo'shish</h3>
+          <button
+            id="btn-cancel-edit"
+            type="button"
+            onclick="clearRestaurantForm()"
+            class="hidden text-xs font-semibold text-rose-600 hover:underline"
+          >
+            Bekor qilish
+          </button>
+        </div>
+
+        <form id="restaurant-form" onsubmit="handleFormSubmit(event)" class="space-y-4">
+          <input type="hidden" id="edit-id" value="" />
+
+          <div>
+            <label for="rest-name" class="block text-xs font-bold uppercase tracking-wider text-stone-600 mb-1.5">
+              Restoran nomi *
+            </label>
+            <input
+              id="rest-name"
+              type="text"
+              required
+              placeholder="Masalan: Restoran Tandiriy"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 focus:border-khiva-turquoise focus:ring-2 focus:ring-khiva-turquoise/20 outline-none text-sm"
+            />
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div>
+              <label for="rest-category" class="block text-xs font-bold uppercase tracking-wider text-stone-600 mb-1.5">
+                Kategoriya *
+              </label>
+              <select
+                id="rest-category"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 focus:border-khiva-turquoise focus:ring-2 focus:ring-khiva-turquoise/20 outline-none text-sm bg-white"
+              >
+                <option value="Milliy restoran">Milliy restoran</option>
+                <option value="Terrasa &amp; Kafe">Terrasa &amp; Kafe</option>
+                <option value="Choyxona">Choyxona</option>
+                <option value="Resto &amp; Bar">Resto &amp; Bar</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="rest-rating" class="block text-xs font-bold uppercase tracking-wider text-stone-600 mb-1.5">
+                Reyting (1.0 – 5.0) *
+              </label>
+              <input
+                id="rest-rating"
+                type="number"
+                step="0.1"
+                min="1"
+                max="5"
+                required
+                value="4.6"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 focus:border-khiva-turquoise focus:ring-2 focus:ring-khiva-turquoise/20 outline-none text-sm"
+              />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div>
+              <label for="rest-price" class="block text-xs font-bold uppercase tracking-wider text-stone-600 mb-1.5">
+                O'rtacha chek (so'm) *
+              </label>
+              <input
+                id="rest-price"
+                type="number"
+                min="10000"
+                step="5000"
+                required
+                value="85000"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 focus:border-khiva-turquoise focus:ring-2 focus:ring-khiva-turquoise/20 outline-none text-sm"
+              />
+            </div>
+
+            <div>
+              <label for="rest-phone" class="block text-xs font-bold uppercase tracking-wider text-stone-600 mb-1.5">
+                Telefon raqami
+              </label>
+              <input
+                id="rest-phone"
+                type="text"
+                placeholder="+998 99 954 66 66"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 focus:border-khiva-turquoise focus:ring-2 focus:ring-khiva-turquoise/20 outline-none text-sm"
+              />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div>
+              <label for="rest-address" class="block text-xs font-bold uppercase tracking-wider text-stone-600 mb-1.5">
+                Manzil *
+              </label>
+              <input
+                id="rest-address"
+                type="text"
+                required
+                placeholder="Ichan Qal'a, P. Qoriy ko'chasi"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 focus:border-khiva-turquoise focus:ring-2 focus:ring-khiva-turquoise/20 outline-none text-sm"
+              />
+            </div>
+
+            <div>
+              <label for="rest-hours" class="block text-xs font-bold uppercase tracking-wider text-stone-600 mb-1.5">
+                Ish vaqti
+              </label>
+              <input
+                id="rest-hours"
+                type="text"
+                placeholder="10:00 – 23:00"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 focus:border-khiva-turquoise focus:ring-2 focus:ring-khiva-turquoise/20 outline-none text-sm"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label for="rest-specialty" class="block text-xs font-bold uppercase tracking-wider text-stone-600 mb-1.5">
+              Mashhur taomlar (vergul bilan)
+            </label>
+            <input
+              id="rest-specialty"
+              type="text"
+              placeholder="Shivit oshi, Tandir kabob, Tuxum barak"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 focus:border-khiva-turquoise focus:ring-2 focus:ring-khiva-turquoise/20 outline-none text-sm"
+            />
+          </div>
+
+          <!-- Rasm URL manzili va tezkor namuna rasmlar -->
+          <div>
+            <label for="rest-image" class="block text-xs font-bold uppercase tracking-wider text-stone-600 mb-1.5">
+              Rasm havolasi (URL) *
+            </label>
+            <input
+              id="rest-image"
+              type="url"
+              required
+              oninput="updateImagePreview()"
+              placeholder="https://images.unsplash.com/..."
+              class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 focus:border-khiva-turquoise focus:ring-2 focus:ring-khiva-turquoise/20 outline-none text-sm"
+            />
+
+            <!-- Tayyor rasm namunalari (foydalanuvchi o'zgartirishini osonlashtirish uchun) -->
+            <div class="mt-2 flex flex-wrap items-center gap-1.5">
+              <span class="text-[11px] text-stone-500">Tezkor rasm:</span>
+              <button type="button" onclick="applyPresetImage(0)" class="text-[11px] px-2 py-0.5 rounded-lg bg-stone-100 hover:bg-stone-200 text-stone-700 font-medium">
+                Milliy taom
+              </button>
+              <button type="button" onclick="applyPresetImage(1)" class="text-[11px] px-2 py-0.5 rounded-lg bg-stone-100 hover:bg-stone-200 text-stone-700 font-medium">
+                Terrasa
+              </button>
+              <button type="button" onclick="applyPresetImage(2)" class="text-[11px] px-2 py-0.5 rounded-lg bg-stone-100 hover:bg-stone-200 text-stone-700 font-medium">
+                Shashlik / Kabob
+              </button>
+              <button type="button" onclick="applyPresetImage(3)" class="text-[11px] px-2 py-0.5 rounded-lg bg-stone-100 hover:bg-stone-200 text-stone-700 font-medium">
+                Sharqona interyer
+              </button>
+            </div>
+
+            <!-- Rasm oldindan ko'rish -->
+            <div class="mt-3 rounded-2xl overflow-hidden border border-stone-200 bg-stone-100 h-36">
+              <img
+                id="form-image-preview"
+                src="https://placehold.co/600x360/136F63/ffffff?text=Xiva+Restorani"
+                alt="Rasm ko'rinishi"
+                onerror="this.src='https://placehold.co/600x360/C86D3B/ffffff?text=Rasm+Yuklanmadi'"
+                class="w-full h-full object-cover"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label for="rest-description" class="block text-xs font-bold uppercase tracking-wider text-stone-600 mb-1.5">
+              To'liq tavsif *
+            </label>
+            <textarea
+              id="rest-description"
+              rows="3"
+              required
+              placeholder="Restoran muhiti, xizmat ko'rsatish darajasi va o'ziga xos jihatlari..."
+              class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 focus:border-khiva-turquoise focus:ring-2 focus:ring-khiva-turquoise/20 outline-none text-sm"
+            ></textarea>
+          </div>
+
+          <button
+            id="btn-submit-form"
+            type="submit"
+            class="w-full py-3 px-4 rounded-2xl bg-khiva-turquoise hover:bg-khiva-turquoiseDark text-white font-bold text-sm shadow-md transition flex items-center justify-center gap-2"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+            </svg>
+            <span id="submit-btn-text">Bazaga qo'shish</span>
+          </button>
+        </form>
+      </div>
+
+      <!-- O'ng tomon: Barcha restoranlar jadvali / boshqaruv ro'yxati -->
+      <div class="lg:col-span-7 bg-white rounded-3xl border border-stone-200 p-6 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
+          <div>
+            <h3 class="text-lg font-extrabold text-stone-900">Barcha restoranlar ro'yxati</h3>
+            <p class="text-xs text-stone-500">Tahrirlash yoki o'chirish tugmalarini bosing</p>
+          </div>
+          <span id="admin-list-count" class="px-3 py-1 rounded-full bg-stone-100 text-stone-700 text-xs font-bold">
+            0 ta obyekt
+          </span>
+        </div>
+
+        <div id="admin-restaurants-list" class="space-y-4"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BATAFSIL MA'LUMOT MODAL OYNASI -->
+  <div id="detail-modal" class="hidden fixed inset-0 z-50 bg-stone-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-stone-200">
+      <div class="relative h-56 sm:h-64 bg-stone-200">
+        <img
+          id="modal-img"
+          src=""
+          alt=""
+          onerror="this.src='https://placehold.co/800x450/136F63/ffffff?text=Xiva+Restorani'"
+          class="w-full h-full object-cover"
+        />
+        <button
+          type="button"
+          onclick="closeDetailModal()"
+          aria-label="Yopish"
+          class="absolute top-4 right-4 w-10 h-10 rounded-full bg-white/90 hover:bg-white text-stone-800 flex items-center justify-center shadow-md transition"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+        <span id="modal-category" class="absolute bottom-4 left-4 px-3 py-1 rounded-full bg-khiva-clay text-white text-xs font-bold shadow"></span>
+      </div>
+
+      <div class="p-6 space-y-5">
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h3 id="modal-name" class="text-2xl font-extrabold text-stone-900"></h3>
+            <p id="modal-address" class="text-sm text-stone-500 mt-1"></p>
+          </div>
+          <div class="text-right">
+            <div id="modal-rating" class="inline-flex items-center gap-1 px-3 py-1 rounded-xl bg-amber-100 text-amber-900 font-bold text-sm"></div>
+            <p id="modal-price" class="text-sm font-bold text-khiva-turquoise mt-1"></p>
+          </div>
+        </div>
+
+        <p id="modal-description" class="text-sm sm:text-base text-stone-700 leading-relaxed"></p>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-stone-50 rounded-2xl p-4 border border-stone-200/70 text-sm">
+          <div>
+            <span class="text-xs font-bold uppercase text-stone-400 block">Ish vaqti</span>
+            <span id="modal-hours" class="font-semibold text-stone-800"></span>
+          </div>
+          <div>
+            <span class="text-xs font-bold uppercase text-stone-400 block">Telefon</span>
+            <span id="modal-phone" class="font-semibold text-stone-800"></span>
+          </div>
+        </div>
+
+        <div>
+          <span class="text-xs font-bold uppercase text-stone-400 block mb-2">Mashhur taomlar</span>
+          <div id="modal-specialties" class="flex flex-wrap gap-2"></div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-end gap-3 pt-2 border-t border-stone-100">
+          <button
+            type="button"
+            onclick="editFromModal()"
+            class="px-4 py-2.5 rounded-2xl bg-amber-500 hover:bg-amber-600 text-white text-sm font-semibold transition"
+          >
+            Admin Panelda tahrirlash
+          </button>
+          <button
+            type="button"
+            onclick="closeDetailModal()"
+            class="px-5 py-2.5 rounded-2xl bg-stone-900 hover:bg-stone-800 text-white text-sm font-semibold transition"
+          >
+            Yopish
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="bg-stone-900 text-stone-300 py-8 mt-auto">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs sm:text-sm">
+      <p>© <span id="footer-year">2026</span> Xiva Taomlari Katalogi — Xorazm, Xiva shahri.</p>
+      <p class="text-stone-400">O'zgartirishlar Admin Panel orqali darhol saqlanadi.</p>
+    </div>
+  </footer>
+
+  <script>
+    /**
+     * LocalStorage kaliti — foydalanuvchi kiritgan barcha o'zgarishlar shu yerda saqlanadi.
+     */
+    const STORAGE_KEY = "khiva_restaurants_database_v1";
+
+    /**
+     * Admin panelda tez tanlash mumkin bo'lgan rasm namunalari.
+     */
+    const PRESET_IMAGES = [
+      "https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=900&q=80",
+      "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=900&q=80",
+      "https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=900&q=80",
+      "https://images.unsplash.com/photo-1552566626-52f8b828add9?auto=format&fit=crop&w=900&q=80",
+    ];
+
+    /**
+     * Xiva shahridagi boshlang'ich restoranlar ma'lumotlar bazasi.
+     */
+    const DEFAULT_RESTAURANTS = [
+      {
+        id: "rest-tandiriy",
+        name: "Restoran Tandiriy",
+        category: "Milliy restoran",
+        rating: 4.7,
+        avgPrice: 95000,
+        address: "Ichan Qal'a, P. Qoriy ko'chasi, 4-tor ko'cha, 16-uy",
+        hours: "11:00 – 23:00",
+        phone: "+998 99 954 66 66",
+        specialties: ["Tandir go'shti", "Shivit oshi", "Xorazm somsa"],
+        image: "https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=900&q=80",
+        description:
+          "Tandir an'analari va Xorazm milliy taomlarini o'zida mujassam etgan mashhur restoran. Yumshoq pishirilgan go'sht va yangi uzilgan ko'katlar bilan tayyorlanadigan taomlari bilan ajralib turadi.",
+      },
+      {
+        id: "rest-terrasa-cafe",
+        name: "Terrassa Cafe & Restaurant",
+        category: "Terrasa & Kafe",
+        rating: 4.4,
+        avgPrice: 110000,
+        address: "Ichan Qal'a markazi, Xiva",
+        hours: "07:00 – 23:30",
+        phone: "+998 55 603 91 11",
+        specialties: ["Terrasa nonushtasi", "Shivit oshi", "Milliy va yevropa taomlari"],
+        image: "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=900&q=80",
+        description:
+          "Qadimiy minoralar va gumbazlar ko'rinib turadigan keng terrasaga ega shinam maskan. Ertalabki nonushta, tushlik va kechki ovqatlanish uchun juda qulay.",
+      },
+      {
+        id: "rest-arxi-terrasa",
+        name: "Arxi Terrasa",
+        category: "Terrasa & Kafe",
+        rating: 4.6,
+        avgPrice: 100000,
+        address: "Uch-Avliyo maqbarasi yaqinida, Xiva",
+        hours: "11:00 – 22:00",
+        phone: "+998 99 435 06 22",
+        specialties: ["Shivit oshi", "G'umma", "Ko'k choy"],
+        image: "https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=900&q=80",
+        description:
+          "Xiva quyoshi botishini kuzatish mumkin bo'lgan yoqimli manzarali restoran. Mehmonlarga samimiy xizmat va an'anaviy Xorazm dasturxoni taklif etiladi.",
+      },
+      {
+        id: "rest-sultan",
+        name: "SULTAN Restaurant",
+        category: "Milliy restoran",
+        rating: 4.6,
+        avgPrice: 90000,
+        address: "Islom Xo'ja ko'chasi, 9-uy, Xiva",
+        hours: "11:00 – 23:00",
+        phone: "+998 91 436 68 62",
+        specialties: ["Xorazm palovi", "Qiyma kabob", "Tuxum barak"],
+        image: "https://images.unsplash.com/photo-1552566626-52f8b828add9?auto=format&fit=crop&w=900&q=80",
+        description:
+          "Oilaviy hordiq va sayyohlar uchun qulay bo'lgan restoran. Milliy bezaklar, keng zal va boy menyu bilan ajralib turadi.",
+      },
+      {
+        id: "rest-old-khiva",
+        name: "Old Khiva Resto&Bar",
+        category: "Resto & Bar",
+        rating: 4.6,
+        avgPrice: 120000,
+        address: "Elobod ko'chasi, 67A-uy, Xiva",
+        hours: "10:00 – 23:00",
+        phone: "+998 94 504 41 11",
+        specialties: ["Gril taomlari", "Steyk va kabob", "Salatlar"],
+        image: "https://images.unsplash.com/photo-1550966871-3ed3cdb5ed0c?auto=format&fit=crop&w=900&q=80",
+        description:
+          "Zamonaviy resto-bar muhitini milliy mehmondo'stlik bilan uyg'unlashtirgan maskan. Kechki suhbatlar va do'stona uchrashuvlar uchun mos.",
+      },
+      {
+        id: "rest-khiva-moon",
+        name: "Khiva Moon",
+        category: "Milliy restoran",
+        rating: 4.3,
+        avgPrice: 85000,
+        address: "Polvon Qoriy ko'chasi, 101-uy, Xiva",
+        hours: "09:00 – 23:00",
+        phone: "+998 91 279 28 29",
+        specialties: ["Shivit oshi", "Lag'mon", "Manti"],
+        image: "https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=900&q=80",
+        description:
+          "Kunduzgi sayohat davomida tez va mazali taomlanish uchun qulay restoran. An'anaviy taomlar hamyonbop narxlarda tortiq qilinadi.",
+      },
+      {
+        id: "rest-khiva-qala",
+        name: "Khiva Qal'a Restaurant",
+        category: "Milliy restoran",
+        rating: 4.2,
+        avgPrice: 80000,
+        address: "P. Qoriy ko'chasi, 4-tor ko'cha, 12-uy, Xiva",
+        hours: "11:00 – 23:00",
+        phone: "+998 33 135 07 77",
+        specialties: ["Xorazm taomlari", "Sho'rva", "Kabob"],
+        image: "https://images.unsplash.com/photo-1414235077428-338989a2e8c0?auto=format&fit=crop&w=900&q=80",
+        description:
+          "Tarixiy muhit yaqinida joylashgan, sayyohlar va mahalliy mehmonlar uchun mo'ljallangan restoran.",
+      },
+      {
+        id: "rest-capanna",
+        name: "Capanna Restaurant",
+        category: "Resto & Bar",
+        rating: 4.6,
+        avgPrice: 115000,
+        address: "Amir Temur ko'chasi, 61-uy, Xiva",
+        hours: "12:00 – 03:00 (Juma: 11:00 – 00:00)",
+        phone: "+998 77 796 12 22",
+        specialties: ["Pitsa va pasta", "Kabob", "Salqin ichimliklar"],
+        image: "https://images.unsplash.com/photo-1559339352-11d035aa65de?auto=format&fit=crop&w=900&q=80",
+        description:
+          "Kechki soatlargacha ishlaydigan zamonaviy restoran. Turli xil taomlar va qulay o'rindiqlarga ega.",
+      },
+      {
+        id: "rest-dunyo-choyxona",
+        name: "Dunyo Choyxona",
+        category: "Choyxona",
+        rating: 4.6,
+        avgPrice: 70000,
+        address: "Xiva shahri (Choyxona hududi)",
+        hours: "09:00 – 22:00",
+        phone: "+998 88 459 34 00",
+        specialties: ["Choyxona palovi", "Qozon kabob", "Ko'k choy"],
+        image: "https://images.unsplash.com/photo-1563245372-f21724e38c6d?auto=format&fit=crop&w=900&q=80",
+        description:
+          "Haqiqiy choyxona muhitini his qilmoqchi bo'lganlar uchun ajoyib tanlov. An'anaviy choy va issiq milliy taomlar bilan mashhur.",
+      },
+    ];
+
+    // Joriy restoranlar massivi va modalda ko'rilayotgan ID
+    let restaurants = [];
+    let currentModalId = null;
+
+    /**
+     * Ma'lumotlarni LocalStorage'dan yuklash (xatolik yuz bersa, standart ro'yxatga qaytadi).
+     */
+    function loadRestaurants() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+          restaurants = [...DEFAULT_RESTAURANTS];
+          saveRestaurants();
+          return;
+        }
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          restaurants = parsed;
+        } else {
+          restaurants = [...DEFAULT_RESTAURANTS];
+          saveRestaurants();
+        }
+      } catch (err) {
+        console.error("Ma'lumotlarni o'qishda xatolik:", err);
+        restaurants = [...DEFAULT_RESTAURANTS];
+      }
+    }
+
+    /**
+     * Restoranlar ro'yxatini LocalStorage'ga saqlash.
+     */
+    function saveRestaurants() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(restaurants));
+      } catch (err) {
+        console.error("Saqlashda xatolik:", err);
+        showToast("Xotiraga saqlashda xatolik yuz berdi.", "error");
+      }
+    }
+
+    /**
+     * Xavfsiz matn (XSS oldini olish uchun).
+     */
+    function escapeHTML(str = "") {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    /**
+     * Narxni so'm formatida chiroyli ko'rsatish.
+     */
+    function formatPrice(amount) {
+      const num = Number(amount) || 0;
+      return num.toLocaleString("uz-UZ") + " so'm";
+    }
+
+    /**
+     * Foydalanuvchiga chiroyli xabarnoma ko'rsatish (alert o'rniga).
+     */
+    function showToast(message, type = "success") {
+      const container = document.getElementById("toast-container");
+      const toast = document.createElement("div");
+
+      const styles =
+        type === "error"
+          ? "bg-rose-600 text-white border-rose-700"
+          : "bg-stone-900 text-white border-stone-700";
+
+      toast.className = `pointer-events-auto px-4 py-3 rounded-2xl border shadow-xl text-xs sm:text-sm font-semibold flex items-center justify-between gap-3 transition duration-300 ${styles}`;
+      toast.innerHTML = `
+        <span>${escapeHTML(message)}</span>
+        <button type="button" onclick="this.parentElement.remove()" class="text-white/80 hover:text-white font-bold">✕</button>
+      `;
+
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.remove();
+      }, 3400);
+    }
+
+    /**
+     * Katalog va Admin Panel o'rtasida o'tish.
+     */
+    function setActiveView(viewName) {
+      const catalogView = document.getElementById("catalog-view");
+      const adminView = document.getElementById("admin-view");
+      const btnCatalog = document.getElementById("btn-view-catalog");
+      const btnAdmin = document.getElementById("btn-view-admin");
+
+      if (viewName === "admin") {
+        catalogView.classList.add("hidden");
+        adminView.classList.remove("hidden");
+
+        btnAdmin.className =
+          "px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center gap-2 bg-khiva-turquoise text-white shadow-sm";
+        btnCatalog.className =
+          "px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center gap-2 text-stone-700 hover:bg-white hover:text-stone-900";
+
+        renderAdminList();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      } else {
+        adminView.classList.add("hidden");
+        catalogView.classList.remove("hidden");
+
+        btnCatalog.className =
+          "px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center gap-2 bg-khiva-turquoise text-white shadow-sm";
+        btnAdmin.className =
+          "px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center gap-2 text-stone-700 hover:bg-white hover:text-stone-900";
+
+        updateStats();
+        renderCatalog();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    }
+
+    /**
+     * Yuqori statistikani yangilash.
+     */
+    function updateStats() {
+      const totalEl = document.getElementById("stat-total-count");
+      const avgEl = document.getElementById("stat-avg-rating");
+
+      totalEl.textContent = restaurants.length;
+
+      if (restaurants.length === 0) {
+        avgEl.textContent = "0.0";
+        return;
+      }
+
+      const sum = restaurants.reduce((acc, item) => acc + (Number(item.rating) || 0), 0);
+      avgEl.textContent = (sum / restaurants.length).toFixed(1);
+    }
+
+    /**
+     * Filtrlarni tozalash.
+     */
+    function resetFilters() {
+      document.getElementById("search-input").value = "";
+      document.getElementById("category-filter").value = "all";
+      document.getElementById("sort-filter").value = "rating-desc";
+      renderCatalog();
+    }
+
+    /**
+     * Asosiy katalog kartochkalarini render qilish.
+     */
+    function renderCatalog() {
+      updateStats();
+
+      const query = (document.getElementById("search-input")?.value || "").trim().toLowerCase();
+      const category = document.getElementById("category-filter")?.value || "all";
+      const sortBy = document.getElementById("sort-filter")?.value || "rating-desc";
+
+      let filtered = restaurants.filter((item) => {
+        const matchesCategory = category === "all" || item.category === category;
+        const specsText = Array.isArray(item.specialties) ? item.specialties.join(" ") : "";
+        const searchable = `${item.name} ${item.address} ${item.description} ${specsText}`.toLowerCase();
+        const matchesQuery = !query || searchable.includes(query);
+        return matchesCategory && matchesQuery;
+      });
+
+      if (sortBy === "rating-desc") {
+        filtered.sort((a, b) => (Number(b.rating) || 0) - (Number(a.rating) || 0));
+      } else if (sortBy === "name-asc") {
+        filtered.sort((a, b) => a.name.localeCompare(b.name, "uz"));
+      } else if (sortBy === "price-asc") {
+        filtered.sort((a, b) => (Number(a.avgPrice) || 0) - (Number(b.avgPrice) || 0));
+      }
+
+      const container = document.getElementById("cards-container");
+      const emptyBox = document.getElementById("empty-catalog");
+      const countText = document.getElementById("results-count");
+
+      countText.textContent = `Ko'rsatilmoqda: ${filtered.length} ta restoran (jami ${restaurants.length} ta)`;
+
+      if (filtered.length === 0) {
+        container.innerHTML = "";
+        emptyBox.classList.remove("hidden");
+        return;
+      }
+
+      emptyBox.classList.add("hidden");
+
+      container.innerHTML = filtered
+        .map((item) => {
+          const specs = Array.isArray(item.specialties) ? item.specialties.slice(0, 3) : [];
+          return `
+            <article class="bg-white rounded-3xl border border-stone-200/90 overflow-hidden shadow-sm hover:shadow-xl transition duration-300 flex flex-col">
+              <div class="relative h-52 bg-stone-200 overflow-hidden group">
+                <img
+                  src="${escapeHTML(item.image)}"
+                  alt="${escapeHTML(item.name)}"
+                  onerror="this.src='https://placehold.co/600x400/136F63/ffffff?text=Xiva+Restorani'"
+                  class="w-full h-full object-cover group-hover:scale-105 transition duration-500"
+                />
+                <span class="absolute top-3.5 left-3.5 px-3 py-1 rounded-full bg-stone-900/75 backdrop-blur text-white text-xs font-semibold">
+                  ${escapeHTML(item.category)}
+                </span>
+                <span class="absolute top-3.5 right-3.5 px-2.5 py-1 rounded-xl bg-amber-400 text-stone-950 text-xs font-extrabold shadow">
+                  ★ ${Number(item.rating).toFixed(1)}
+                </span>
+              </div>
+
+              <div class="p-5 flex-1 flex flex-col justify-between space-y-4">
+                <div class="space-y-2">
+                  <div class="flex items-start justify-between gap-2">
+                    <h3 class="text-lg font-extrabold text-stone-900 leading-snug">${escapeHTML(item.name)}</h3>
+                  </div>
+
+                  <p class="text-xs text-stone-500 flex items-center gap-1.5">
+                    <span>📍</span>
+                    <span class="line-clamp-1">${escapeHTML(item.address)}</span>
+                  </p>
+
+                  <p class="text-sm text-stone-600 line-clamp-2 leading-relaxed">
+                    ${escapeHTML(item.description)}
+                  </p>
+
+                  <div class="flex flex-wrap gap-1.5 pt-1">
+                    ${specs
+                      .map(
+                        (tag) =>
+                          `<span class="px-2.5 py-1 rounded-lg bg-khiva-sand text-stone-700 text-xs font-medium border border-stone-200/70">${escapeHTML(tag)}</span>`
+                      )
+                      .join("")}
+                  </div>
+                </div>
+
+                <div class="pt-3 border-t border-stone-100 flex items-center justify-between gap-2">
+                  <div>
+                    <span class="text-[11px] text-stone-400 block">O'rtacha chek</span>
+                    <span class="text-sm font-extrabold text-khiva-turquoise">${formatPrice(item.avgPrice)}</span>
+                  </div>
+
+                  <button
+                    type="button"
+                    onclick="openDetailModal('${escapeHTML(item.id)}')"
+                    class="px-4 py-2 rounded-xl bg-stone-900 hover:bg-khiva-clay text-white text-xs font-semibold transition"
+                  >
+                    Batafsil
+                  </button>
+                </div>
+              </div>
+            </article>
+          `;
+        })
+        .join("");
+    }
+
+    /**
+     * Batafsil ma'lumot modalini ochish.
+     */
+    function openDetailModal(id) {
+      const item = restaurants.find((r) => r.id === id);
+      if (!item) return;
+
+      currentModalId = id;
+
+      document.getElementById("modal-img").src = item.image;
+      document.getElementById("modal-img").alt = item.name;
+      document.getElementById("modal-category").textContent = item.category;
+      document.getElementById("modal-name").textContent = item.name;
+      document.getElementById("modal-address").textContent = "📍 " + item.address;
+      document.getElementById("modal-rating").textContent = `★ ${Number(item.rating).toFixed(1)} / 5.0`;
+      document.getElementById("modal-price").textContent = `O'rtacha chek: ${formatPrice(item.avgPrice)}`;
+      document.getElementById("modal-description").textContent = item.description;
+      document.getElementById("modal-hours").textContent = item.hours || "Ko'rsatilmagan";
+      document.getElementById("modal-phone").textContent = item.phone || "Ko'rsatilmagan";
+
+      const specs = Array.isArray(item.specialties) && item.specialties.length > 0
+        ? item.specialties
+        : ["Milliy taomlar"];
+
+      document.getElementById("modal-specialties").innerHTML = specs
+        .map(
+          (s) =>
+            `<span class="px-3 py-1 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs font-semibold">${escapeHTML(s)}</span>`
+        )
+        .join("");
+
+      document.getElementById("detail-modal").classList.remove("hidden");
+    }
+
+    /**
+     * Modalni yopish.
+     */
+    function closeDetailModal() {
+      document.getElementById("detail-modal").classList.add("hidden");
+      currentModalId = null;
+    }
+
+    /**
+     * Modal ichidan to'g'ridan-to'g'ri Admin Panelda tahrirlashga o'tish.
+     */
+    function editFromModal() {
+      const id = currentModalId;
+      closeDetailModal();
+      if (id) {
+        setActiveView("admin");
+        startEditRestaurant(id);
+      }
+    }
+
+    /**
+     * Admin paneldagi restoranlar ro'yxatini render qilish.
+     */
+    function renderAdminList() {
+      const listEl = document.getElementById("admin-restaurants-list");
+      const countEl = document.getElementById("admin-list-count");
+
+      countEl.textContent = `${restaurants.length} ta obyekt`;
+
+      if (restaurants.length === 0) {
+        listEl.innerHTML = `
+          <div class="p-8 text-center rounded-2xl border border-dashed border-stone-300 text-stone-500 text-sm">
+            Hozircha restoranlar yo'q. Chap tomondagi forma orqali yangi restoran qo'shing.
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = restaurants
+        .map(
+          (item) => `
+            <div class="p-4 rounded-2xl border border-stone-200 hover:border-stone-300 bg-stone-50/60 flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between transition">
+              <div class="flex items-start sm:items-center gap-3.5 min-w-0">
+                <img
+                  src="${escapeHTML(item.image)}"
+                  alt="${escapeHTML(item.name)}"
+                  onerror="this.src='https://placehold.co/160x120/136F63/ffffff?text=Xiva'"
+                  class="w-20 h-20 rounded-2xl object-cover shrink-0 border border-stone-200"
+                />
+                <div class="min-w-0">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <h4 class="font-bold text-stone-900 text-base truncate">${escapeHTML(item.name)}</h4>
+                    <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-khiva-turquoise/15 text-khiva-turquoise">
+                      ${escapeHTML(item.category)}
+                    </span>
+                    <span class="text-xs font-bold text-amber-600">★ ${Number(item.rating).toFixed(1)}</span>
+                  </div>
+                  <p class="text-xs text-stone-500 truncate mt-0.5">📍 ${escapeHTML(item.address)}</p>
+                  <p class="text-xs font-semibold text-stone-700 mt-1">
+                    ${formatPrice(item.avgPrice)} ${item.phone ? "• 📞 " + escapeHTML(item.phone) : ""}
+                  </p>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-2 self-end sm:self-center shrink-0">
+                <button
+                  type="button"
+                  onclick="startEditRestaurant('${escapeHTML(item.id)}')"
+                  class="px-3.5 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-bold transition"
+                >
+                  Tahrirlash
+                </button>
+                <button
+                  type="button"
+                  onclick="deleteRestaurant('${escapeHTML(item.id)}')"
+                  class="px-3.5 py-2 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-700 text-xs font-bold transition"
+                >
+                  O'chirish
+                </button>
+              </div>
+            </div>
+          `
+        )
+        .join("");
+    }
+
+    /**
+     * Formadagi rasm manzili o'zgarganda oldindan ko'rishni yangilash.
+     */
+    function updateImagePreview() {
+      const urlInput = document.getElementById("rest-image").value.trim();
+      const preview = document.getElementById("form-image-preview");
+      preview.src = urlInput || "https://placehold.co/600x360/136F63/ffffff?text=Xiva+Restorani";
+    }
+
+    /**
+     * Tayyor namuna rasmlardan birini formaga qo'yish.
+     */
+    function applyPresetImage(index) {
+      const chosen = PRESET_IMAGES[index] || PRESET_IMAGES[0];
+      document.getElementById("rest-image").value = chosen;
+      updateImagePreview();
+      showToast("Namuna rasm tanlandi.");
+    }
+
+    /**
+     * Mavjud restoran ma'lumotlarini formaga yuklab, tahrirlash rejimiga o'tish.
+     */
+    function startEditRestaurant(id) {
+      const item = restaurants.find((r) => r.id === id);
+      if (!item) return;
+
+      document.getElementById("edit-id").value = item.id;
+      document.getElementById("rest-name").value = item.name;
+      document.getElementById("rest-category").value = item.category;
+      document.getElementById("rest-rating").value = item.rating;
+      document.getElementById("rest-price").value = item.avgPrice;
+      document.getElementById("rest-phone").value = item.phone || "";
+      document.getElementById("rest-address").value = item.address;
+      document.getElementById("rest-hours").value = item.hours || "";
+      document.getElementById("rest-specialty").value = Array.isArray(item.specialties)
+        ? item.specialties.join(", ")
+        : "";
+      document.getElementById("rest-image").value = item.image;
+      document.getElementById("rest-description").value = item.description;
+
+      updateImagePreview();
+
+      document.getElementById("form-title").textContent = "Restoranni tahrirlash";
+      document.getElementById("submit-btn-text").textContent = "O'zgarishlarni saqlash";
+      document.getElementById("btn-cancel-edit").classList.remove("hidden");
+
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    /**
+     * Formani tozalash va yangi qo'shish rejimiga qaytarish.
+     */
+    function clearRestaurantForm() {
+      document.getElementById("restaurant-form").reset();
+      document.getElementById("edit-id").value = "";
+      document.getElementById("rest-rating").value = "4.6";
+      document.getElementById("rest-price").value = "85000";
+      document.getElementById("form-title").textContent = "Yangi restoran qo'shish";
+      document.getElementById("submit-btn-text").textContent = "Bazaga qo'shish";
+      document.getElementById("btn-cancel-edit").classList.add("hidden");
+      updateImagePreview();
+    }
+
+    /**
+     * Yangi restoran qo'shish yoki mavjudini yangilash.
+     */
+    function handleFormSubmit(event) {
+      event.preventDefault();
+
+      const editId = document.getElementById("edit-id").value.trim();
+      const name = document.getElementById("rest-name").value.trim();
+      const category = document.getElementById("rest-category").value;
+      const rating = Math.min(5, Math.max(1, parseFloat(document.getElementById("rest-rating").value) || 4.5));
+      const avgPrice = Math.max(5000, parseInt(document.getElementById("rest-price").value, 10) || 75000);
+      const phone = document.getElementById("rest-phone").value.trim();
+      const address = document.getElementById("rest-address").value.trim();
+      const hours = document.getElementById("rest-hours").value.trim() || "09:00 – 23:00";
+      const specialtyRaw = document.getElementById("rest-specialty").value.trim();
+      const image = document.getElementById("rest-image").value.trim();
+      const description = document.getElementById("rest-description").value.trim();
+
+      const specialties = specialtyRaw
+        ? specialtyRaw
+            .split(",")
+            .map((s) => s.trim())
+            .filter(Boolean)
+        : ["Milliy taomlar"];
+
+      if (editId) {
+        const idx = restaurants.findIndex((r) => r.id === editId);
+        if (idx !== -1) {
+          restaurants[idx] = {
+            ...restaurants[idx],
+            name,
+            category,
+            rating,
+            avgPrice,
+            phone,
+            address,
+            hours,
+            specialties,
+            image,
+            description,
+          };
+          saveRestaurants();
+          renderAdminList();
+          renderCatalog();
+          clearRestaurantForm();
+          showToast(`"${name}" ma'lumotlari yangilandi!`);
+        }
+      } else {
+        const newEntry = {
+          id: "rest-" + Date.now(),
+          name,
+          category,
+          rating,
+          avgPrice,
+          phone,
+          address,
+          hours,
+          specialties,
+          image,
+          description,
+        };
+        restaurants.unshift(newEntry);
+        saveRestaurants();
+        renderAdminList();
+        renderCatalog();
+        clearRestaurantForm();
+        showToast(`"${name}" bazaga muvaffaqiyatli qo'shildi!`);
+      }
+    }
+
+    /**
+     * Restoranni ro'yxatdan o'chirish (confirm() ishlatilmasdan darhol amalga oshiriladi va xabar beriladi).
+     */
+    function deleteRestaurant(id) {
+      const target = restaurants.find((r) => r.id === id);
+      restaurants = restaurants.filter((r) => r.id !== id);
+      saveRestaurants();
+      renderAdminList();
+      renderCatalog();
+
+      const currentEdit = document.getElementById("edit-id").value;
+      if (currentEdit === id) {
+        clearRestaurantForm();
+      }
+
+      showToast(target ? `"${target.name}" o'chirildi.` : "Restoran o'chirildi.");
+    }
+
+    /**
+     * Barcha restoran ma'lumotlarini JSON fayl sifatida yuklab olish.
+     */
+    function exportRestaurantsJSON() {
+      try {
+        const dataStr = JSON.stringify(restaurants, null, 2);
+        const blob = new Blob([dataStr], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = "xiva-restoranlari.json";
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        URL.revokeObjectURL(url);
+        showToast("JSON fayl yuklab olindi.");
+      } catch (err) {
+        console.error("Eksport xatoligi:", err);
+        showToast("JSON eksport qilishda xatolik yuz berdi.", "error");
+      }
+    }
+
+    /**
+     * Ma'lumotlarni Xivadagi boshlang'ich to'liq ro'yxatga qaytarish.
+     */
+    function resetDefaultData() {
+      restaurants = [...DEFAULT_RESTAURANTS];
+      saveRestaurants();
+      clearRestaurantForm();
+      renderAdminList();
+      renderCatalog();
+      showToast("Barcha ma'lumotlar asl holatiga qaytarildi.");
+    }
+
+    // Sahifa yuklanganda ishga tushirish
+    document.addEventListener("DOMContentLoaded", () => {
+      document.getElementById("footer-year").textContent = new Date().getFullYear();
+      loadRestaurants();
+      renderCatalog();
+      renderAdminList();
+    });
+  </script>
+</body>
+</html>
